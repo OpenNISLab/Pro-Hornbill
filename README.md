@@ -107,7 +107,21 @@ demoResult(:, {'PredictedPesticide','PredictedMolPerL','Distance_A'})
 #### 3.4 Using the NFC tag
 &#9733; Hardware and firmware.
 
-Check the [electrode drawing](./02_hardware/electrodes/ime.pdf), [DWG source](./02_hardware/electrodes/ime.dwg) and [circuit schematic](./02_hardware/circuit/hornbill_schematic.pdf) against your board. Follow the [firmware guide](./03_firmware/README.md) to import and build the MSP430FR2433 project in Code Composer Studio.
+**Hornbill circuit schematic** · [View PDF](./02_hardware/circuit/hornbill_schematic.pdf)
+
+Trace the two working electrodes (`WE1` and `WE2`) from connector `FPC1` to the potentiostat. The two readout channels connect to `ADCIN1` and `ADCIN2` on the MSP430.
+
+[![Hornbill circuit schematic showing the MSP430, NFC interface, power supply, DAC, potentiostat and electrode connector](./docs/images/hornbill_schematic.png)](./02_hardware/circuit/hornbill_schematic.pdf)
+
+**Interdigitated microelectrode (IME) layout** · [View PDF](./02_hardware/electrodes/ime.pdf) · [DWG source](./02_hardware/electrodes/ime.dwg)
+
+The drawing shows the two sensing areas, finger spacing and contact layout. Check the dimensions against your electrode before connecting it to the board.
+
+<p align="center">
+  <a href="./02_hardware/electrodes/ime.pdf"><img src="./docs/images/ime.png" width="520" alt="Dimensioned drawing of the Hornbill interdigitated microelectrode with two sensing areas and four contacts"></a>
+</p>
+
+Follow the [firmware guide](./03_firmware/README.md) to import and build the MSP430FR2433 project in Code Composer Studio.
 
 &#9733; Android application.
 
