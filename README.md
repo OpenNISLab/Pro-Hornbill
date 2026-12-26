@@ -49,7 +49,7 @@ The [dataset](./00_hornbill_dataset/ "Hornbill DPV recordings") is included in t
 
 **Cloud analysis.** In the full prototype, the [Android app](./04_nfc_app/pages/tabbar/start.vue) uploads the measurements to our cloud service. The cloud model analyzes the two curves and returns a preliminary estimate of the pesticide type and concentration.
 
-**Files for the MATLAB example.** [`test/`](./00_hornbill_dataset/test/) contains 45 pairs of repeat scans for local fingerprint matching. The [demo](./00_hornbill_dataset/demo/) uses one of these pairs. The [acquisition guide](./00_hornbill_dataset/README.md#how-we-collected-the-traces) describes the source of these recordings, and the [manifest](./00_hornbill_dataset/manifest.csv) lists their original filenames. The 135 tag measurements are separate from this example.
+**Files for the MATLAB example.** [`test/`](./00_hornbill_dataset/test/) contains 45 pairs of repeat scans for local fingerprint matching. The [demo](./00_hornbill_dataset/demo/) uses one of these pairs. The [acquisition guide](./00_hornbill_dataset/README.md#how-we-collected-the-traces) describes the source of these recordings, and the [manifest](./00_hornbill_dataset/manifest.csv) lists their original filenames.
 
 ```text
 00_hornbill_dataset/
@@ -69,7 +69,7 @@ The [dataset](./00_hornbill_dataset/ "Hornbill DPV recordings") is included in t
 To build your own reference library, follow the [DPV settings](./00_hornbill_dataset/README.md#how-we-collected-the-traces) and [file preparation guide](./00_hornbill_dataset/README.md#prepare-your-own-files). For measurements with a Hornbill tag, see [Section 3.4](#34-using-the-nfc-tag).
 
 ### 3. Step-by-Step Instructions
-*Hornbill is a research prototype. During training, MATLAB builds the fingerprint library from `reference/`. During testing, the Hornbill tag records the sample curves. The app uploads them to the cloud model for a preliminary estimate of pesticide type and concentration. You can also run the matching step locally with `test/`. If you encounter a problem, please [open an issue](https://github.com/OpenNISLab/Pro-Hornbill/issues) with your setup, the steps you followed and what happened.*
+*Hornbill is a research prototype. If you encounter a problem, please [open an issue](https://github.com/OpenNISLab/Pro-Hornbill/issues) with steps to reproduce it.*
 
 #### 3.1 Data preprocessing
 * *Channel pairing.* Open the [four example files](./00_hornbill_dataset/README.md#pair-the-files) for acephate. Channel B uses acetylcholinesterase (AChE) and channel D uses butyrylcholinesterase (BChE). Each channel has a sample and a blank.
