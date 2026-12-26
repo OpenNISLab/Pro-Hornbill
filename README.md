@@ -41,23 +41,20 @@ which findpeaks
 If MATLAB cannot locate `findpeaks`, check your Signal Processing Toolbox installation. You can run Sections 3.1–3.3 without a tag, phone or cloud account.
 
 ### 2. Download datasets
-The [dataset](./00_hornbill_dataset/ "Hornbill DPV recordings") is included in the repository. Cloning the repository or downloading the ZIP archive gives you all the files needed to run the MATLAB example.
+The [dataset](./00_hornbill_dataset/ "Hornbill DPV recordings") is included in the repository. Clone the repository or download the ZIP archive to run the MATLAB example.
 
-**Sample preparation.** As described in Section 4 of our [MobiCom paper](https://doi.org/10.1145/3636534.3690693), we prepared five concentrations of each of [nine pesticides](./00_hornbill_dataset/README.md#pesticide-codes) by successive 100-fold dilution (10⁻⁷, 10⁻⁹, 10⁻¹¹, 10⁻¹³ and 10⁻¹⁵ mol/L). This gives 45 pesticide–concentration combinations. For each combination, we pair the AChE and BChE responses to form a fingerprint, as illustrated in Figure 12 of Section 3.5.
+**Training.** We use a CHI620E electrochemical workstation to record reference curves by differential pulse voltammetry (DPV). As described in Section 4 of our [MobiCom paper](https://doi.org/10.1145/3636534.3690693), we prepared five concentrations of each of [nine pesticides](./00_hornbill_dataset/README.md#pesticide-codes) by successive 100-fold dilution (10⁻⁷, 10⁻⁹, 10⁻¹¹, 10⁻¹³ and 10⁻¹⁵ mol/L). MATLAB combines the AChE and BChE responses from [`reference/`](./00_hornbill_dataset/reference/) into a library of 45 fingerprints, one for each pesticide and concentration pair.
 
-**Training and testing in MATLAB.** We recorded both sets of curves in this repository with a CHI620E electrochemical workstation using differential pulse voltammetry (DPV).
+**Testing with Hornbill.** The Hornbill tag measures the sample on both enzyme channels. An NFC-enabled smartphone powers the tag and reads the two current curves. For the evaluation in Section 5.1 of the paper, we took three one-minute measurements for each of the 45 combinations, for a total of 135 tag measurements.
 
-* *Training (reference library).* The [reference set](./00_hornbill_dataset/reference/) contains one pair of curves per combination. The script builds a library of 45 fingerprints, each labeled with a pesticide code and concentration. This is the training step for nearest-neighbor matching.
-* *Testing.* The [test set](./00_hornbill_dataset/test/) contains a different pair of scans for each of the same 45 combinations. The script computes a fingerprint for each pair and finds its nearest neighbor in the reference library. The [demo](./00_hornbill_dataset/demo/) uses one of these pairs.
+**Cloud analysis.** In the full prototype, the [Android app](./04_nfc_app/pages/tabbar/start.vue) uploads the measurements to our cloud service. The cloud model analyzes the two curves and returns a preliminary estimate of the pesticide type and concentration.
 
-**Tag measurements in the paper.** In Section 5.1, we used the Hornbill tag to measure the electrochemical response and an NFC-enabled smartphone to power the tag and read the curves. We took three one-minute measurements for each combination, for a total of 135 measurements. These tag recordings are separate from the workstation files in `test/`.
-
-The [file manifest](./00_hornbill_dataset/manifest.csv "Original filenames and SHA-256 checksums") maps the files in `reference/` and `test/` to the original `Rawdata_8/` and `Rawdata_7/` folders, respectively. The [acquisition guide](./00_hornbill_dataset/README.md#pair-the-files) describes how we paired the channels and their blanks.
+**Files for the MATLAB example.** [`test/`](./00_hornbill_dataset/test/) contains 45 pairs of repeat scans for local fingerprint matching. The [demo](./00_hornbill_dataset/demo/) uses one of these pairs. The [acquisition guide](./00_hornbill_dataset/README.md#how-we-collected-the-traces) describes the source of these recordings, and the [manifest](./00_hornbill_dataset/manifest.csv) lists their original filenames. The 135 tag measurements are separate from this example.
 
 ```text
 00_hornbill_dataset/
 ├─reference/                 45 pairs of reference scans
-├─test/                      45 pairs of repeat scans
+├─test/                      45 pairs for offline matching
 ├─demo/                      One pair from test/
 │  └─ace/
 │     ├─b/                   AChE channel
@@ -69,10 +66,10 @@ The [file manifest](./00_hornbill_dataset/manifest.csv "Original filenames and S
 └─manifest.csv
 ```
 
-To collect your own traces, record the sample ID, electrode, channel and corresponding blank. Configure the workstation using the [DPV settings](./00_hornbill_dataset/README.md#how-we-collected-the-traces). We used a potential range of 0.400–0.900 V and a 4 mV increment. Export potential in volts and current in amperes. Keep the original recordings and follow the [file preparation guide](./00_hornbill_dataset/README.md#prepare-your-own-files) on a working copy.
+To build your own reference library, follow the [DPV settings](./00_hornbill_dataset/README.md#how-we-collected-the-traces) and [file preparation guide](./00_hornbill_dataset/README.md#prepare-your-own-files). For measurements with a Hornbill tag, see [Section 3.4](#34-using-the-nfc-tag).
 
 ### 3. Step-by-Step Instructions
-*Hornbill is a research prototype. The MATLAB classifier builds its fingerprint library from `reference/` during training and matches samples from `test/` against that library during testing. If you encounter a problem, please [open an issue](https://github.com/OpenNISLab/Pro-Hornbill/issues) and describe your setup, the steps you followed and what happened.*
+*Hornbill is a research prototype. During training, MATLAB builds the fingerprint library from `reference/`. During testing, the Hornbill tag records the sample curves. The app uploads them to the cloud model for a preliminary estimate of pesticide type and concentration. You can also run the matching step locally with `test/`. If you encounter a problem, please [open an issue](https://github.com/OpenNISLab/Pro-Hornbill/issues) with your setup, the steps you followed and what happened.*
 
 #### 3.1 Data preprocessing
 * *Channel pairing.* Open the [four example files](./00_hornbill_dataset/README.md#pair-the-files) for acephate. Channel B uses acetylcholinesterase (AChE) and channel D uses butyrylcholinesterase (BChE). Each channel has a sample and a blank.
@@ -101,7 +98,7 @@ The classifier adds the absolute differences along the B and D channels for each
 demoResult(:, {'PredictedPesticide','PredictedMolPerL','Distance_A'})
 ```
 
-&#9733; Complete set of labeled pairs.
+&#9733; Offline matching with all example pairs.
 ```matlab
 % Process the paired recordings in 00_hornbill_dataset/test
 [results, reference, queries] = run_hornbill('test');
@@ -120,7 +117,7 @@ Follow the [NFC reader guide](./04_nfc_app/README.md#project-setup) to configure
 
 * In [Section 5.1 of the paper](https://doi.org/10.1145/3636534.3690693), we applied 20 µL of pesticide solution to the interdigitated microelectrode, waited five minutes and added 20 µL of acetylthiocholine iodide (ATCI) solution.
 * Enable NFC and position the phone over the tag. Open [Setting](./04_nfc_app/pages/tabbar/setting.vue), enter the potential range, increment, pulse amplitude and sensitivity, then choose **Save**. Confirm that the tag received the settings.
-* Keep the phone aligned through the countdown and [readout](./04_nfc_app/pages/tabbar/start.vue). **History data** lists earlier records. **Start** retrieves the latest stored record.
+* Keep the phone aligned through the countdown and [readout](./04_nfc_app/pages/tabbar/start.vue). The app uploads the curves to the [cloud backend](./04_nfc_app/uniCloud-aliyun/cloudfunctions/usemall/controller/app/mp.js) and displays the recorded traces. **History data** lists earlier records. **Start** retrieves the latest stored record.
 
 ![Hornbill tag and smartphone in use](./docs/images/applications.png)
 
