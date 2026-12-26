@@ -2,7 +2,7 @@
 
 ## How we collected the traces
 
-The archive contains CHI620E differential pulse voltammetry (DPV) scans dated January 9 to February 2, 2024. Each pesticide series has five concentration levels and a blank for each enzyme channel. The [NFC tag protocol](../README.md#from-sample-to-phone) is a separate experiment. Its phone records are outside this archive.
+The archive contains CHI620E differential pulse voltammetry (DPV) scans dated January 9 to February 2, 2024. Each pesticide series has five concentration levels and a blank for each enzyme channel. The [NFC tag protocol](../README.md#34-using-the-nfc-tag) is a separate experiment. Its phone records are outside this archive.
 
 To record comparable traces, select DPV on the workstation and check the settings below against the exported header.
 
