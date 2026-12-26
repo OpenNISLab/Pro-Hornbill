@@ -1,4 +1,7 @@
 # Pro-Hornbill
+
+<img align="right" src="docs/images/logo.png" width="108" alt="Hornbill logo">
+
 This repository contains the open-source code, measurement data and hardware designs for our ACM MobiCom 2024 paper "[Hornbill: A Portable, Touchless, and Battery-Free Electrochemical Bio-tag for Multi-pesticide Detection](https://doi.org/10.1145/3636534.3690693)".
 
 [![DOI](https://zenodo.org/badge/DOI/10.1145/3636534.3690693.svg)](https://doi.org/10.1145/3636534.3690693)
