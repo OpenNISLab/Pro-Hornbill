@@ -2,107 +2,81 @@
 
 <img align="right" src="docs/images/logo.png" width="108" alt="Hornbill logo">
 
-This repository contains the measurement data, MATLAB classifier, hardware designs, firmware, and Android NFC application for the ACM MobiCom 2024 paper **[Hornbill: A Portable, Touchless, and Battery-Free Electrochemical Bio-tag for Multi-pesticide Detection](https://doi.org/10.1145/3636534.3690693)**.
+Hornbill is a research prototype for sensing pesticide residues. A phone powers a battery-free electrochemical tag over NFC and reads two current traces. The method uses the response of two enzymes to compare a sample with known pesticide and concentration pairs.
 
-[![Paper DOI](https://img.shields.io/badge/DOI-10.1145%2F3636534.3690693-006D77)](https://doi.org/10.1145/3636534.3690693)
+**ACM MobiCom 2024** · [Hornbill: A Portable, Touchless, and Battery-Free Electrochemical Bio-tag for Multi-pesticide Detection](https://doi.org/10.1145/3636534.3690693)
 
-## Abstract
+[Run the MATLAB example](#quick-start) · [Collect workstation data](#collect-workstation-data) · [Use the NFC tag](#use-the-nfc-tag)
 
-> A single enzyme can respond to several pesticides. Hornbill uses two enzymes, acetylcholinesterase (AChE) and butyrylcholinesterase (BChE), to distinguish pesticides that produce similar responses on one channel. The change in peak current on each channel gives one coordinate of a two-dimensional fingerprint.
->
-> A smartphone powers the tag through NFC and reads the electrochemical measurements. The tag combines interdigitated microelectrodes with a low-power measurement circuit. Across nine pesticides and five concentration levels, the paper reports a mean pesticide identification accuracy of 93%.
+## How Hornbill works
 
-## Overview
+Two pesticides can produce similar changes in the current of one enzyme channel. They may affect a second enzyme differently. Hornbill uses both responses to describe a sample.
 
-![Hornbill system overview, from the electrochemical sensing interface to the NFC reader](docs/images/overview.png)
+![Hornbill sensing interface, measurement circuit and NFC reader](docs/images/overview.png)
 
-![Application scenarios for the smartphone-powered Hornbill tag](docs/images/applications.png)
+1. **Measure the enzyme response.** The two channels use acetylcholinesterase (AChE, B) and butyrylcholinesterase (BChE, D). Pesticides can inhibit these enzymes. After adding the substrate, the electrochemical measurement captures how the current changes as the potential varies.
+2. **Compare each channel with its blank.** A blank provides a baseline without the pesticide. The MATLAB example takes the last local peak of each trace and calculates `max(0, blank peak − sample peak)` separately for B and D.
+3. **Match the two responses.** The B-channel change gives the horizontal coordinate of a point and the D-channel change gives its vertical coordinate. Each reference point represents a known pesticide and concentration. The [classifier](01_classification/run_hornbill.m) adds the absolute differences along the two axes and returns the pesticide and concentration of the nearest reference point.
+
+The library covers nine pesticides at five concentration levels. The code selects from these entries, with no separate category for an unknown substance or estimate between concentration levels.
 
 ## Quick Start
 
-### 1. Environment installation
+Use the included workstation recordings to follow the calculation without a tag, phone or cloud account. You need MATLAB with Signal Processing Toolbox.
 
-#### 1.1 Clone the repository
+Clone the repository in a terminal.
 
 ```sh
 git clone https://github.com/OpenNISLab/Pro-Hornbill.git
 cd Pro-Hornbill
 ```
 
-#### 1.2 Set up MATLAB
-
-The offline example needs MATLAB and Signal Processing Toolbox. We ran the following commands on Windows with MATLAB R2021b and R2024b. No tag, phone, or cloud account is required.
-
-Set MATLAB's **Current Folder** to the directory containing `00_hornbill_dataset` and `01_classification`. Run these commands in the MATLAB Command Window.
+In MATLAB, set **Current Folder** to `Pro-Hornbill`, the folder containing `00_hornbill_dataset` and `01_classification`. Run the following in the Command Window.
 
 ```matlab
 addpath('01_classification')
 which findpeaks
-demoResult = run_hornbill('demo');
-test_hornbill
+[demoResult, reference, sample] = run_hornbill('demo');
+sample(:, {'B_A','D_A'})
+demoResult(:, {'PredictedPesticide','PredictedMolPerL','Distance_A'})
 ```
 
-If `which findpeaks` cannot locate the function, check that Signal Processing Toolbox is installed and licensed. The demo should identify acephate (`ace`) at 10⁻⁷ mol/L. The test displays four expected mismatches and ends with `All Hornbill checks passed.` The demo is one example from the test set.
+If `which findpeaks` returns no path, check your Signal Processing Toolbox installation. Open the [four input files](00_hornbill_dataset/README.md#pair-the-files) alongside the output. `B_A` and `D_A` are the two peak changes in amperes. `Distance_A` is the distance to the selected reference point. Use the [code table](00_hornbill_dataset/README.md#pesticide-codes) to look up a pesticide name.
 
-### 2. Download datasets
+To process the complete set of labeled pairs, run `[results, reference, queries] = run_hornbill('test');`. The demo reuses one of these pairs.
 
-The [experimental data](00_hornbill_dataset/) are included in the clone. We used a CHI620E electrochemical workstation to record differential pulse voltammetry (DPV) curves from January 9 to February 2, 2024. Each scan covers a programmed range of 0.400–0.900 V in 4 mV increments. The instrument exported 125 potential–current readings per file, starting at 0.404 V.
+**Scope of the example.** The script selects blanks by the known pesticide directory. The two sets share blanks and contain closely spaced repeat scans. This example shows how to process labeled recordings. To evaluate unknown samples, bind blanks to electrodes or batches before revealing sample identities and use a separate acquisition series.
 
-For each pesticide and concentration, we paired a trace from each enzyme channel and used a blank for each channel to measure the change in peak current. The [acquisition guide](00_hornbill_dataset/README.md#how-we-collected-the-traces) gives the pulse settings, an example with timestamps, and the relationship between these files and the NFC experiments in the paper.
+## Collect workstation data
 
-```text
-00_hornbill_dataset/
-├── reference/      45 pairs of sample traces and 18 blanks
-├── test/           45 pairs of sample traces and 18 blanks
-├── demo/            1 sample pair and 2 blanks copied from test/
-└── manifest.csv    Original paths and SHA-256 checksums for all 220 files
-```
+The [dataset](00_hornbill_dataset/) contains differential pulse voltammetry (DPV) scans exported by a CHI620E workstation. The phone and tag use a separate acquisition path.
 
-The reference and test sets each cover nine pesticides at 10⁻⁷, 10⁻⁹, 10⁻¹¹, 10⁻¹³, and 10⁻¹⁵ mol/L. For each pesticide, channel, and concentration, the reference scan followed the corresponding test scan by 69–70 seconds. The sets share 18 blank traces. The [manifest](00_hornbill_dataset/manifest.csv) records the original filenames and checksums.
+1. Record the sample ID, electrode, enzyme channel and corresponding blank. Keep the two channel labels with the files.
+2. Configure DPV using the [workstation settings](00_hornbill_dataset/README.md#how-we-collected-the-traces). The archived scans use a programmed range of 0.400–0.900 V and a 4 mV increment.
+3. Export potential in volts and current in amperes. Keep the original scans and use a working copy to [prepare files for MATLAB](00_hornbill_dataset/README.md#prepare-your-own-files).
 
-### 3. Step-by-Step Instructions
+## Use the NFC tag
 
-#### 3.1 Data preprocessing
+The research prototype combines a sensing electrode, an MSP430 measurement board and an NFC-enabled Android phone. The phone supplies power and displays the two traces. Classification in this repository runs separately in MATLAB.
 
-[`run_hornbill.m`](01_classification/run_hornbill.m) reads the current column after the `Potential/V, Current/A` header. It selects the **last local peak** in each trace, following the original MATLAB implementation. For each pesticide and channel, the script subtracts the sample peak from the blank peak and clips negative differences to zero.
+| Component | Setup |
+| --- | --- |
+| Electrode and board | Check the [electrode drawing](02_hardware/electrodes/ime.pdf), [DWG source](02_hardware/electrodes/ime.dwg) and [circuit schematic](02_hardware/circuit/hornbill_schematic.pdf) against your board. |
+| Firmware | Follow the [Code Composer Studio guide](03_firmware/README.md) to build the MSP430FR2433 project. |
+| Android reader | Follow the [HBuilderX and uniCloud guide](04_nfc_app/README.md) to configure the app and a development space. |
 
-For the demo, the B-channel peak falls from [112.00 µA in the blank](00_hornbill_dataset/demo/ace/b/blank.txt) to [87.93 µA in the sample](00_hornbill_dataset/demo/ace/b/1e-07.txt). The corresponding difference is 24.07 µA. Channel D contributes 33.64 µA. MATLAB stores both values in amperes.
+**Before measuring**, verify the [NFC message format](04_nfc_app/README.md#before-using-a-tag) on your hardware. The app sends text settings, while the firmware reads fixed byte positions. Confirm the applied potential and readout scale before relying on the displayed trace.
 
-#### 3.2 Fingerprint construction and matching
+### From sample to phone
 
-Each reference row stores the two current differences, the pesticide code, and the concentration. For a query pair, the classifier sums the absolute differences on B and D and returns the label of the nearest reference row. There are 45 reference rows and no model weights to train.
+1. **Prepare the tag.** The protocol in [Section 5.1 of the paper](https://doi.org/10.1145/3636534.3690693) used 20 µL of pesticide solution on the interdigitated microelectrode, a five-minute incubation and then 20 µL of acetylthiocholine iodide (ATCI) solution.
+2. **Configure a measurement.** Enable NFC and position the phone over the tag. Open **Setting**, enter the potential range, increment, pulse amplitude and sensitivity, then choose **Save**. Confirm that the tag received the settings.
+3. **Read the traces.** Keep the phone aligned with the tag through the countdown and readout. The app opens the trace view for the new record. Use **History data** to revisit a record. **Start** on the home screen retrieves the latest stored record.
 
-```matlab
-[results, reference, queries] = run_hornbill('test');
-reference(1:5,:)                      % Five concentrations of acephate
-results(~results.JointMatch,:)        % Inspect the four mismatches
-```
+The NFC payload differs from the CHI620E export in format, sampling and scale. The repository does not include a converter from phone records to MATLAB input files.
 
-#### 3.3 Testing
+![Illustrations of the smartphone and Hornbill tag in use](docs/images/applications.png)
 
-Running [`test_hornbill`](01_classification/test_hornbill.m) in Section 1.2 checks the demo and compares the predictions and distances for all 45 pairs with [the expected output](01_classification/expected_predictions.csv). To check the original file contents separately, [verify the checksums](00_hornbill_dataset/README.md#verify-the-files).
-
-| What must match? | Correct pairs | Accuracy |
-| --- | ---: | ---: |
-| Pesticide type | 42 / 45 | 93.33% |
-| Both pesticide type and concentration | 41 / 45 | 91.11% |
-
-For example, one chlorpyrifos sample at 10⁻⁷ mol/L is classified as chlorpyrifos at 10⁻⁹ mol/L. It counts toward the first score only. The second score corresponds to the original script's `result`.
-
-**How to interpret these scores.** The script uses the known pesticide folder to select the corresponding blanks before it compares fingerprints. The scores describe a replay of labeled workstation measurements with shared blanks and closely spaced scans. A blind evaluation would need a blank selected independently of the unknown pesticide and a separate acquisition series.
-
-[Section 5.1 of the paper](https://doi.org/10.1145/3636534.3690693) reports a separate NFC tag evaluation with three measurements per pesticide and concentration (135 in total). The paper reports 93.3% for pesticide type and 81% for joint identification.
-
-#### 3.4 Hardware, firmware, and NFC application
-
-| Component | Files | How to get started |
-| --- | --- | --- |
-| Electrodes and circuit | [IME drawing](02_hardware/electrodes/ime.pdf) · [DWG source](02_hardware/electrodes/ime.dwg) · [Schematic](02_hardware/circuit/hornbill_schematic.pdf) | Use the drawings to identify the electrode layout and connections to the tag. |
-| MSP430 firmware | [CCS project](03_firmware/) · [main.c](03_firmware/main.c) | Import the project into TI Code Composer Studio. Select MSP430FR2433 and build the Debug configuration. The project records CCS 12.4.0 and TI MSP430 compiler 21.6.1.LTS. |
-| Android reader | [uni-app project](04_nfc_app/) · [Setup guide](04_nfc_app/README.md) | Read the setup guide before connecting hardware. Use HBuilderX, an isolated uniCloud test space, and an NFC-enabled Android phone. |
-
-The hardware and phone projects are research prototypes. The current app writes text settings, while the firmware reads fixed byte positions. Verify the [NFC message format](04_nfc_app/README.md#before-using-a-tag) before using a physical tag. The offline workflow reads CHI620E files and does not include an NFC-to-MATLAB converter.
-
-### Contributors
+## Contributors
 
 [@Guorong-He](https://github.com/Guorong-He) · [@ChaoZheng109](https://github.com/ChaoZheng109) · [@longsslz](https://github.com/longsslz)
