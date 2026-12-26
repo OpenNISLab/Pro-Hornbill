@@ -1,0 +1,16 @@
+{
+  "schedule": {
+    "__UNI__xxxxxx": {
+      "enable": true,
+      "weixin-mp": {
+        "enable": true,
+        "tasks": [
+          ""
+        ]
+      }
+    }
+  },
+  "ipWhiteList": [
+    ""
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "provider": {
+    "mp-weixin": {
+      "appid": "",
+      "appsecret": ""
+    }
+  }
+}

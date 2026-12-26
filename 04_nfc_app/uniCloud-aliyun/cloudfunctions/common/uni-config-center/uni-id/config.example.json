@@ -1,0 +1,135 @@
+{
+  "dcloudAppid": "",
+  "env": "online",
+  "agent": {
+    "wxpay-transfers": "",
+    "wxpay-transfersQuery": "",
+    "wxapi-token": ""
+  },
+  "passwordSecret": [
+    {
+      "version": 1,
+      "value": ""
+    }
+  ],
+  "tokenSecret": "",
+  "tokenExpiresIn": 259200,
+  "tokenExpiresThreshold": 600,
+  "passwordErrorLimit": 6,
+  "passwordErrorRetryTime": 3600,
+  "autoSetInviteCode": false,
+  "forceInviteCode": false,
+  "bindTokenToDevice": false,
+  "preferedAppPlatform": "app",
+  "preferedWebPlatform": "h5",
+  "app": {
+    "tokenExpiresIn": 2592000,
+    "oauth": {
+      "weixin": {
+        "appid": "",
+        "appsecret": ""
+      }
+    },
+    "wxpay": {
+      "appId": "",
+      "mchId": "",
+      "key": ""
+    },
+    "notify-wxpay-url": "",
+    "notify-vip-wxpay-url": "",
+    "notify-recharge-wxpay-url": "",
+    "alipay": {
+      "appId": "",
+      "mchId": "",
+      "privateKey": "",
+      "alipayPublicKey": "",
+      "signType": "RSA",
+      "keyType": "PKCS1",
+      "clientType": "app"
+    },
+    "notify-alipay-url": "",
+    "notify-vip-alipay-url": "",
+    "notify-recharge-alipay-url": ""
+  },
+  "h5-weixin": {
+    "tokenExpiresIn": 259200,
+    "oauth": {
+      "weixin": {
+        "appid": "",
+        "appsecret": ""
+      }
+    },
+    "pay": {
+      "appId": "",
+      "mchId": "",
+      "key": ""
+    },
+    "notify-url": "",
+    "notify-vip-url": "",
+    "notify-recharge-url": "",
+    "server": {
+      "url": "",
+      "token": "",
+      "encodingAESKey": ""
+    },
+    "url": "",
+    "access-token-server": "",
+    "买完返-enabled": false
+  },
+  "mp-weixin": {
+    "tokenExpiresIn": 259200,
+    "oauth": {
+      "weixin": {
+        "appid": "",
+        "appsecret": ""
+      }
+    },
+    "pay": {
+      "appId": "",
+      "mchId": "",
+      "key": ""
+    },
+    "notify-url": "",
+    "notify-vip-url": "",
+    "notify-recharge-url": ""
+  },
+  "mp-alipay": {
+    "tokenExpiresIn": 259200,
+    "oauth": {
+      "alipay": {
+        "appid": "",
+        "privateKey": "",
+        "keyType": "支付宝小程序私钥类型"
+      }
+    },
+    "pay": {
+      "appId": "",
+      "mchId": "",
+      "privateKey": "",
+      "alipayPublicKey": ""
+    },
+    "notify-url": "",
+    "notify-vip-url": "",
+    "notify-recharge-url": ""
+  },
+  "service": {
+    "sms": {
+      "name": "",
+      "codeExpiresIn": 600,
+      "smsKey": "",
+      "smsSecret": ""
+    },
+    "smscode": {
+      "templateId": ""
+    }
+  },
+  "kd100": {
+    "customer": "",
+    "key": ""
+  },
+  "买完返": {
+    "enabled": true,
+    "key": "",
+    "url": ""
+  }
+}

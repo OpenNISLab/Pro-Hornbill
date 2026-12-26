@@ -1,0 +1,30 @@
+# MATLAB
+*.asv
+*.m~
+slprj/
+
+# Code Composer Studio
+03_firmware/Debug/
+03_firmware/Release/
+.metadata/
+*.obj
+*.out
+*.map
+
+# HBuilderX and local cloud configuration
+04_nfc_app/unpackage/*
+!04_nfc_app/unpackage/res/
+04_nfc_app/uniCloud-aliyun/cloudfunctions/common/uni-config-center/*/config.json
+*.param.json
+*.keystore
+*.jks
+*.p12
+*.pem
+*.apk
+.env
+.env.*
+node_modules/
+.hbuilderx/
+.vs/
+.DS_Store
+Thumbs.db

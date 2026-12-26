@@ -1,0 +1,5 @@
+# Preserve the original instrument export bytes, including on Windows.
+00_hornbill_dataset/**/*.txt -text
+*.m text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
