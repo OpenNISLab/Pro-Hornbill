@@ -118,7 +118,7 @@ Trace the two working electrodes (`WE1` and `WE2`) from connector `FPC1` to the 
 The drawing shows the two sensing areas, finger spacing and contact layout. Check the dimensions against your electrode before connecting it to the board.
 
 <p align="center">
-  <a href="./02_hardware/electrodes/ime.pdf"><img src="./docs/images/ime.png" width="520" alt="Dimensioned drawing of the Hornbill interdigitated microelectrode with two sensing areas and four contacts"></a>
+  <a href="./02_hardware/electrodes/ime.pdf"><img src="./docs/images/ime.png" width="460" alt="Dimensioned drawing of the Hornbill interdigitated microelectrode with two sensing areas and four contacts"></a>
 </p>
 
 Follow the [firmware guide](./03_firmware/README.md) to import and build the MSP430FR2433 project in Code Composer Studio.
